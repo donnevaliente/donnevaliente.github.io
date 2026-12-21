@@ -15,7 +15,7 @@ Production-ready research portfolio and venture showcase for **Obed Tawiah Nyavo
 - **Researcher:** Obed Tawiah Nyavor (Obed Nyavor)
 - **Institution:** Louisiana State University (LSU), Department of Mechanical & Industrial Engineering
 - **Lab & Affiliation:** Smart Materials & Advanced Manufacturing Lab / Louisiana Materials Design Alliance (LAMDA)
-- **Contact:** `onyavol@lsu.edu` | `nyavor.obed@gmail.com`
+- **Contact:** `donnevaliente@gmail.com`
 - **Location:** Baton Rouge, Louisiana, USA
 - **ORCID:** [0009-0009-6711-3281](https://orcid.org/0009-0009-6711-3281)
 - **Google Scholar:** [Obed T. Nyavor](https://scholar.google.com/citations?user=GuBTPAYAAAAJ)

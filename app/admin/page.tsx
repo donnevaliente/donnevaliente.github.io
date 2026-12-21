@@ -275,7 +275,7 @@ export default function AdminPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2.5 text-sm text-label font-mono focus:outline-none focus:ring-2 focus:ring-accent"
-                placeholder="nyavor.obed@gmail.com"
+                placeholder="donnevaliente@gmail.com"
               />
             </div>
             <div>

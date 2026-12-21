@@ -9,37 +9,106 @@ const PROFILES = [
 
 const EDUCATION = [
   {
-    years: '2025 – present',
-    note: 'GPA 4.0 / 4.0',
-    degree: 'Ph.D., Mechanical Engineering (Materials Science track)',
-    school: 'Louisiana State University, Baton Rouge, LA',
+    years: 'Fall 2025 – present',
+    note: 'GPA 4.0',
+    degree: 'Ph.D., Mechanical Engineering',
+    school: 'Louisiana State University · Baton Rouge, LA',
+    major: 'Materials Science and Engineering',
     detail: (
       <>
-        Dissertation: <em>Artificial muscles and multi-stimuli actuators via electrospinning and computational
-        modeling</em>. Couples ORCA density functional theory with LAMMPS molecular dynamics and experimental
-        rheology.
+        Thesis: <em>Advanced Computational Modeling, Hardware Mechanical Engineering, and Polymer Synthesis to Design,
+        Characterize, and Additively Manufacture Next-Generation Multifunctional Smart Polymeric Composites and
+        Self-Healing Shape-Memory Polymers</em>
       </>
     ),
   },
   {
-    years: '2024 – 2025',
-    note: 'GPA 4.0 / 4.0',
-    degree: 'M.E., Materials Science & Mechanical Engineering',
-    school: 'Southern University and A&M College / LSU joint framework',
+    years: 'Spring 2024 – July 2025',
+    note: 'GPA 4.0',
+    degree: 'Master of Engineering (M.E.)',
+    school: 'Southern University and A&M College / Louisiana State University · Baton Rouge, LA',
+    major: 'Materials Science and Mechanical Engineering',
     detail: (
       <>
-        High-solids extrusion additive manufacturing of regolith-filled shape memory vitrimer composites. Supported
-        under NSF OIA-2418415 and OIA-1946231 (LAMDA).
+        Thesis: <em>Development and Investigation of Starch-Based Composite for Non-Structural Applications</em>
       </>
     ),
   },
   {
-    years: '2018 – 2022',
-    note: null,
+    years: 'Aug 2018 – Nov 2022',
+    note: 'GPA 75.95',
     degree: 'B.Sc., Materials Engineering',
-    school: 'Kwame Nkrumah University of Science and Technology (KNUST)',
-    detail: <>Bio-derived starches, natural mineral clays and capacitive dielectric charge dissipation.</>,
+    school: 'Kwame Nkrumah University of Science & Technology (KNUST) · Kumasi, Ghana',
+    major: 'Materials Engineering',
+    detail: (
+      <>
+        Capstone: <em>Investigation of Various Anthill Clays Doped with Metal Oxides for Capacitive Energy Storage</em>
+      </>
+    ),
   },
+];
+
+const EXPERIENCE = [
+  {
+    years: 'Aug 2025 – present',
+    role: 'Graduate Research Assistant',
+    org: 'Louisiana State University · Baton Rouge, LA',
+    points: [
+      'Developing a DFT model of UV-initiated crosslinking polymerization',
+      'Developing molecular dynamics to explore how the extent of crosslinking shapes polymer network interactions and mechanical and thermal properties',
+      'Designed an electrospinning chamber for spinning nanofiber composites as artificial muscles and actuators',
+      'Investigating the effect of carbonation on the energy storage capacity of epoxies and vitrimers',
+    ],
+  },
+  {
+    years: 'Jan 2024 – Jul 2025',
+    role: 'Graduate Research Assistant',
+    org: 'Southern University and A&M College / Louisiana State University · Baton Rouge, LA',
+    points: [
+      'Designed an extrusion-based 3D printer for shape memory polymer and lunar regolith composites for lunar habitation',
+      'Developed and characterized semi-conductive starch-based composites for non-structural applications, including insulation',
+      'Characterized the effect of ultrasonic frequencies on the mechanical properties of shape-recoverable vitrimers',
+    ],
+  },
+  {
+    years: 'Nov 2022 – Nov 2023',
+    role: 'Research Assistant',
+    org: 'Kwame Nkrumah University of Science & Technology · Kumasi, Ghana',
+    points: [
+      'Performed failure analysis of steels, determining failure mechanisms and preventive measures',
+      'Investigated charge storage mechanisms in reduced graphene oxide for electric double-layer supercapacitors',
+      'Led metallurgical lab sessions for 305 juniors in the Materials and Metallurgical program',
+    ],
+  },
+  {
+    years: 'Oct 2021 – Dec 2021',
+    role: 'Intern',
+    org: 'Materials Engineering Laboratory, KNUST · Kumasi, Ghana',
+    points: [
+      'Repaired lab equipment such as muffle furnaces and wrote new operating manuals',
+      'Trained students and researchers on safety and research methods',
+      'Developed a five-step process that removes toxic waste from spent pot liner and converts it to about 96% pure graphite',
+    ],
+  },
+];
+
+const AWARDS = [
+  { name: 'NSF Grant OIA-2418415', text: 'Supported research on lunar regolith composites and shape memory polymers for lunar habitation.' },
+  { name: 'NSF Grant OIA-1946231', text: 'Funded development of starch-based composites and 3D printing technologies.' },
+  { name: 'Louisiana Materials Design Alliance (LAMDA)', text: 'Research funding for advanced polymer composites and undergraduate mentorship.' },
+  { name: 'KNUST Research Fund', text: 'Awarded GHC 40,000 (200% of the amount requested) for research on spent pot liners for supercapacitor electrodes.' },
+  { name: 'CREST Fellowship, 2024 cohort', text: 'Mentored students and led outreach on global challenges through STEM.' },
+  { name: 'Provost’s Honor Student (4×)', text: 'For maintaining a GPA above 3.75 at KNUST.' },
+  { name: 'Most Innovative Student', text: 'Selected among 1,200 students for outstanding innovation in materials engineering.' },
+  { name: 'Conference presenter', text: 'Selected to present federally funded research at IMECE 2024 and the Emerging Researchers National Conference 2025.' },
+];
+
+const AFFILIATIONS = [
+  { name: 'American Society of Mechanical Engineers (ASME)', note: 'Member ID 22099754409' },
+  { name: 'National Society of Black Engineers (NSBE)', note: 'Member' },
+  { name: 'ASM International', note: 'Member' },
+  { name: 'American Society of Welding Engineers', note: null },
+  { name: 'American Composites Manufacturers Association', note: null },
 ];
 
 const ROADMAP = [
@@ -76,7 +145,7 @@ const HARDWARE = [
 const LEADERSHIP = [
   {
     name: 'LAMDA Graduate Student Liaison',
-    text: 'For the Louisiana Alliance for Simulation-Guided Materials Applications (NSF OIA-1946231): coordinating supercomputing allocations, multidisciplinary workshops and student mentorship across Louisiana research universities.',
+    text: 'For the Louisiana Materials Design Alliance (NSF OIA-1946231): coordinating supercomputing allocations, multidisciplinary workshops and student mentorship across Louisiana research universities.',
   },
   {
     name: 'Gallup Certified Strategic Leader',
@@ -187,7 +256,31 @@ export default function AboutPage() {
               <div className="max-w-prose space-y-1">
                 <h3 className="text-callout font-semibold text-label">{e.degree}</h3>
                 <p className="text-subhead text-label-2">{e.school}</p>
+                <p className="text-subhead text-label-2">Major: {e.major}</p>
                 <p className="pt-1 text-subhead text-label-2">{e.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Experience */}
+      <section aria-labelledby="experience-heading" className="space-y-6">
+        <h2 id="experience-heading" className="text-title-2 text-label">
+          Research experience
+        </h2>
+        <ol className="divide-y divide-label/10 border-y border-label/10">
+          {EXPERIENCE.map((x) => (
+            <li key={x.years + x.role} className="grid grid-cols-1 gap-x-8 gap-y-1 py-6 sm:grid-cols-[10rem_1fr]">
+              <p className="font-mono text-footnote text-label-2">{x.years}</p>
+              <div className="max-w-prose space-y-1">
+                <h3 className="text-callout font-semibold text-label">{x.role}</h3>
+                <p className="text-subhead text-label-2">{x.org}</p>
+                <ul className="list-disc space-y-1 pl-5 pt-2 text-subhead text-label-2 marker:text-label-2/60">
+                  {x.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
               </div>
             </li>
           ))}
@@ -224,6 +317,35 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+      {/* Awards and affiliations */}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <section aria-labelledby="awards-heading" className="space-y-6 lg:col-span-7">
+          <h2 id="awards-heading" className="text-title-2 text-label">
+            Awards, funding &amp; grants
+          </h2>
+          <GroupedList>
+            {AWARDS.map((a) => (
+              <li key={a.name} className="px-4 py-3.5">
+                <p className="text-subhead font-semibold text-label">{a.name}</p>
+                <p className="text-subhead text-label-2">{a.text}</p>
+              </li>
+            ))}
+          </GroupedList>
+        </section>
+        <section aria-labelledby="affiliations-heading" className="space-y-6 lg:col-span-5">
+          <h2 id="affiliations-heading" className="text-title-2 text-label">
+            Professional affiliations
+          </h2>
+          <GroupedList>
+            {AFFILIATIONS.map((a) => (
+              <li key={a.name} className="px-4 py-3.5">
+                <p className="text-subhead text-label">{a.name}</p>
+                {a.note && <p className="font-mono text-footnote text-label-2">{a.note}</p>}
+              </li>
+            ))}
+          </GroupedList>
+        </section>
+      </div>
     </Container>
   );
 }

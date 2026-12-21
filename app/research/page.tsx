@@ -54,7 +54,7 @@ export default function ResearchPage() {
     <Container className="space-y-10 pt-14 sm:pt-20">
       <PageHeader eyebrow="Research" title="From the bond to the build plate.">
         Dynamic polymers, quantum mechanics and additive manufacturing, supported by NASA, NSF and the Louisiana
-        Alliance for Simulation-Guided Materials Applications (LAMDA).
+        Materials Design Alliance (LAMDA).
       </PageHeader>
 
       <div className="space-y-3">

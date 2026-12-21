@@ -33,9 +33,8 @@ function Field({
 const CHANNELS = [
   {
     label: 'Email',
-    value: 'onyavol@lsu.edu',
-    href: 'mailto:onyavol@lsu.edu',
-    secondary: { value: 'nyavor.obed@gmail.com', href: 'mailto:nyavor.obed@gmail.com' },
+    value: 'donnevaliente@gmail.com',
+    href: 'mailto:donnevaliente@gmail.com',
   },
   {
     label: 'Location',
@@ -91,7 +90,7 @@ export default function ContactPage() {
       setHoneypot('');
     } catch (err) {
       console.error('Contact form submission failed', err);
-      setError('Your message couldn’t be sent. Try again, or email onyavol@lsu.edu directly.');
+      setError('Your message couldn’t be sent. Try again, or email donnevaliente@gmail.com directly.');
       requestAnimationFrame(() => errorRef.current?.focus());
     } finally {
       setIsSubmitting(false);
@@ -126,14 +125,6 @@ export default function ContactPage() {
                     </a>
                   ) : (
                     <span className="text-label">{c.value}</span>
-                  )}
-                  {c.secondary && (
-                    <a
-                      href={c.secondary.href}
-                      className="block break-words text-label-2 hover:text-label hover:underline underline-offset-4"
-                    >
-                      {c.secondary.value}
-                    </a>
                   )}
                   {c.note && <span className="block text-footnote text-label-2">{c.note}</span>}
                 </span>
