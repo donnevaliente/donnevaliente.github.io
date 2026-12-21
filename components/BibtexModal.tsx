@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import type { Publication } from '@/lib/types';
 import { generateBibTeX, generateEndnote } from '@/lib/supabase';
-import { X, Check, Copy, FileText, Code2 } from 'lucide-react';
+import { buttonClass } from '@/components/ui';
 
 interface BibtexModalProps {
   publication: Publication | null;
@@ -13,122 +14,126 @@ interface BibtexModalProps {
 
 export function BibtexModal({ publication, isOpen, onClose }: BibtexModalProps) {
   const [copied, setCopied] = useState(false);
-  const modalRef = useRef<HTMLDivElement>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const primaryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    if (!isOpen) return;
+    setCopied(false);
+    setCopyFailed(false);
+    primaryRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      // Keep keyboard focus inside the dialog.
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button, a[href], pre[tabindex]');
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
+    window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
     };
   }, [isOpen, onClose]);
 
   if (!isOpen || !publication) return null;
 
-  const bibtexCode = generateBibTeX(publication);
+  const bibtex = generateBibTeX(publication);
 
-  const handleCopy = async () => {
+  const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bibtexCode);
+      await navigator.clipboard.writeText(bibtex);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch (err) {
-      console.error('Failed to copy to clipboard', err);
+      setCopyFailed(false);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopyFailed(true);
     }
   };
 
-  const handleDownloadEndNote = () => {
-    const content = generateEndnote(publication);
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const downloadEndnote = () => {
+    const blob = new Blob([generateEndnote(publication)], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${publication.title.slice(0, 15).replace(/[^a-zA-Z0-9]/g, '_')}.enw`;
+    a.download = `${publication.title.slice(0, 30).replace(/[^a-zA-Z0-9]+/g, '_')}.enw`;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
+    a.remove();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="bibtex-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-6"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        ref={modalRef}
-        className="relative w-full max-w-2xl rounded-2xl bg-[#0B132B] border border-[#25616D] p-6 shadow-2xl space-y-5"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cite-title"
+        aria-describedby="cite-pub"
+        className="w-full max-w-xl rounded-t-card bg-surface p-6 shadow-2xl sm:rounded-card"
       >
-        <div className="flex items-center justify-between border-b border-[#25616D]/40 pb-4">
-          <div className="flex items-center gap-2">
-            <Code2 className="w-5 h-5 text-[#1B998B]" aria-hidden="true" />
-            <h2 id="bibtex-modal-title" className="text-lg font-bold text-white font-mono">
-              Export Citation
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="cite-title" className="text-title-3 text-label">
+              Cite
             </h2>
+            <p id="cite-pub" className="mt-1 line-clamp-2 text-subhead text-label-2">
+              {publication.title}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B998B]"
-            aria-label="Close citation modal"
+            className="-mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label-2 hover:bg-label/[0.06] hover:text-label"
+            aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div>
-          <p className="text-xs font-mono text-[#94A3B8] uppercase">Target Publication</p>
-          <p className="text-sm font-medium text-white line-clamp-1 mt-0.5">
-            {publication.title}
-          </p>
-        </div>
+        <pre
+          tabIndex={0}
+          aria-label="BibTeX"
+          className="mt-5 max-h-72 overflow-auto rounded-xl bg-label/[0.05] p-4 font-mono text-footnote leading-relaxed text-label"
+        >
+          <code>{bibtex}</code>
+        </pre>
 
-        <div className="relative rounded-lg bg-[#070D1E] border border-[#25616D]/30 p-4 overflow-x-auto">
-          <pre className="font-mono text-xs text-[#F8FAFC] leading-relaxed">
-            <code>{bibtexCode}</code>
-          </pre>
-        </div>
+        <p className="mt-2 min-h-[1.25rem] text-footnote text-label-2" aria-live="polite">
+          {copied ? 'BibTeX copied to the clipboard.' : copyFailed ? 'Copy blocked by the browser. Select the text above instead.' : ''}
+        </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <button
-            type="button"
-            onClick={handleDownloadEndNote}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-medium text-[#F8FAFC] bg-white/5 hover:bg-white/10 border border-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
-          >
-            <FileText className="w-4 h-4 text-[#1B998B]" />
-            Download EndNote (.enw)
+        <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" onClick={downloadEndnote} className={buttonClass('tinted')}>
+            Download EndNote
           </button>
-
-          <button
-            type="button"
-            onClick={handleCopy}
-            className={`inline-flex items-center gap-2 px-5 py-2 rounded-lg font-mono text-xs font-bold transition-all duration-200 ${
-              copied
-                ? 'bg-emerald-600 text-white'
-                : 'bg-[#1B998B] hover:bg-[#1B998B]/90 text-[#0B132B]'
-            } focus:outline-none focus:ring-2 focus:ring-[#1B998B]`}
-          >
+          <button ref={primaryRef} type="button" onClick={copy} className={buttonClass('filled')}>
             {copied ? (
               <>
-                <Check className="w-4 h-4" />
-                Copied BibTeX!
+                <Check className="h-4 w-4" aria-hidden="true" /> Copied
               </>
             ) : (
-              <>
-                <Copy className="w-4 h-4" />
-                Copy BibTeX
-              </>
+              'Copy BibTeX'
             )}
           </button>
         </div>

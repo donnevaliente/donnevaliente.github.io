@@ -1,175 +1,121 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Menu,
-  X,
-  Atom,
-  FileDown,
-  Terminal,
-  Layers,
-  BookOpen,
-  User,
-  Send,
-  Lock,
-} from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { name: 'Research', href: '/research', icon: Layers },
-  { name: 'Publications', href: '/publications', icon: BookOpen },
-  { name: 'Arsenal', href: '/arsenal', icon: Terminal },
-  { name: 'About', href: '/about', icon: User },
-  { name: 'Contact', href: '/contact', icon: Send },
+  { name: 'Research', href: '/research' },
+  { name: 'Publications', href: '/publications' },
+  { name: 'Arsenal', href: '/arsenal' },
+  { name: 'About', href: '/about' },
+  { name: 'Contact', href: '/contact' },
 ];
 
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function Navbar() {
-  const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname() ?? '/';
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${scrolled
-          ? 'bg-[#0B132B]/90 backdrop-blur-md border-b border-[#25616D]/50 shadow-xl shadow-black/20'
-          : 'bg-transparent border-b border-transparent'
-        }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <Link
-            href="/"
-            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B998B] rounded-lg p-1"
-            aria-label="Obed Nyavor Home"
-          >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#25616D] to-[#1B998B] flex items-center justify-center p-0.5 shadow-md shadow-[#1B998B]/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-[#0B132B] rounded-[7px] flex items-center justify-center">
-                <Atom className="w-5 h-5 text-[#1B998B] group-hover:rotate-45 transition-transform duration-500" />
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-mono text-sm font-bold tracking-tight text-white group-hover:text-[#1B998B] transition-colors">
-                Obed Nyavor, Ph.D. | A2MD
-              </span>
-              <span className="font-mono text-[10px] text-[#94A3B8] tracking-widest uppercase">
-                POLYMERS // MULTISCALE
-              </span>
-            </div>
-          </Link>
+    <header className="material-bar sticky top-0 z-40 border-b border-label/10">
+      <div className="mx-auto flex h-[52px] w-full max-w-page items-center justify-between gap-6 px-5 sm:px-8">
+        <Link href="/" className="text-callout font-semibold tracking-tight text-label">
+          Obed Nyavor
+        </Link>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-1">
             {NAV_LINKS.map((item) => {
-              const isActive = pathname === item.href;
-              const Icon = item.icon;
+              const active = isActive(pathname, item.href);
               return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-md font-mono text-xs tracking-wider transition-all duration-200 ${isActive
-                      ? 'text-[#1B998B] bg-[#25616D]/20 border border-[#1B998B]/40 shadow-sm'
-                      : 'text-[#94A3B8] hover:text-white hover:bg-white/5'
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`inline-flex min-h-[36px] items-center rounded-full px-3 text-subhead transition-colors ${
+                      active ? 'font-semibold text-label' : 'text-label-2 hover:text-label'
                     }`}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  {item.name}
-                </Link>
+                  >
+                    {item.name}
+                  </Link>
+                </li>
               );
             })}
-          </nav>
+          </ul>
+        </nav>
 
-          <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/admin"
-              className="p-2 rounded-md font-mono text-xs text-[#94A3B8] hover:text-[#1B998B] hover:bg-white/5 transition-colors"
-              title="Researcher Admin Portal"
-              aria-label="Admin Portal"
-            >
-              <Lock className="w-4 h-4" />
-            </Link>
-            <a
-              href="/cv.pdf"
-              download
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md font-mono text-xs font-semibold text-white bg-[#25616D] hover:bg-[#1B998B] transition-all duration-200 border border-[#1B998B]/30 shadow-md shadow-[#1B998B]/10 focus:outline-none focus:ring-2 focus:ring-[#1B998B]"
-            >
-              <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
-              Curriculum Vitae
-            </a>
-          </div>
-
-          <div className="flex md:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-md text-[#94A3B8] hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#1B998B]"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" aria-hidden="true" />
-              ) : (
-                <Menu className="w-6 h-6" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+        <div className="flex items-center gap-2">
+          <a
+            href="/cv.pdf"
+            download
+            className="hidden min-h-[32px] items-center rounded-full bg-accent px-3.5 text-subhead font-medium text-on-accent transition-colors hover:bg-accent/90 md:inline-flex"
+          >
+            Download CV
+          </a>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-label hover:bg-label/[0.06] md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <div
-          id="mobile-navigation"
-          className="md:hidden border-b border-[#25616D]/40 bg-[#0B132B] px-4 pt-2 pb-6 space-y-2 shadow-2xl"
-        >
-          {NAV_LINKS.map((item) => {
-            const isActive = pathname === item.href;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-mono text-sm tracking-wide ${isActive
-                    ? 'text-[#1B998B] bg-[#25616D]/20 border border-[#1B998B]/40'
-                    : 'text-[#94A3B8] hover:text-white hover:bg-white/5'
-                  }`}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <Icon className="w-4 h-4 text-[#1B998B]" aria-hidden="true" />
-                {item.name}
-              </Link>
-            );
-          })}
-          <div className="pt-4 border-t border-[#25616D]/20 flex flex-col gap-2">
-            <Link
-              href="/admin"
-              className="flex items-center justify-center gap-2 w-full px-4 py-2 rounded-md font-mono text-xs text-[#94A3B8] hover:text-white bg-white/5 border border-white/10"
-            >
-              <Lock className="w-3.5 h-3.5 text-[#1B998B]" />
-              Researcher Portal (Admin)
-            </Link>
+      {open && (
+        <nav id="mobile-navigation" aria-label="Main" className="border-t border-label/10 bg-canvas md:hidden">
+          <ul className="mx-auto max-w-page divide-y divide-label/10 px-5">
+            {NAV_LINKS.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex min-h-[48px] items-center text-body ${
+                      active ? 'font-semibold text-label' : 'text-label'
+                    }`}
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mx-auto max-w-page px-5 pb-5 pt-3">
             <a
               href="/cv.pdf"
               download
-              className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-md font-mono text-xs font-semibold text-white bg-[#1B998B] hover:bg-[#1B998B]/90 transition-colors shadow-md"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-accent text-callout font-medium text-on-accent"
             >
-              <FileDown className="w-4 h-4" aria-hidden="true" />
-              Download Full CV (PDF)
+              Download CV (PDF)
             </a>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

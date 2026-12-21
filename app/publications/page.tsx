@@ -1,241 +1,184 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { supabase, generateEndnote } from '@/lib/supabase';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Star } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 import { SEED_PUBLICATIONS } from '@/lib/seedData';
 import type { Publication } from '@/lib/types';
 import { BibtexModal } from '@/components/BibtexModal';
-import {
-  BookOpen,
-  Download,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  Code2,
-  Sparkles,
-  Award,
-} from 'lucide-react';
+import { Container, PageHeader, SegmentedControl, buttonClass } from '@/components/ui';
 
-type FilterTab = 'All' | 'Peer-Reviewed Articles' | 'Patents / Inventions' | 'Conference Proceedings';
+type Filter = 'all' | 'articles' | 'patents' | 'proceedings';
 
-const FILTER_TABS: FilterTab[] = [
-  'All',
-  'Peer-Reviewed Articles',
-  'Patents / Inventions',
-  'Conference Proceedings',
+const OPTIONS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'articles', label: 'Articles' },
+  { value: 'patents', label: 'Patents' },
+  { value: 'proceedings', label: 'Proceedings' },
 ];
+
+function kindOf(pub: Publication): Exclude<Filter, 'all'> | 'other' {
+  const t = String(pub.pub_type).toLowerCase();
+  if (t === 'journal' || t.includes('article') || t.includes('peer')) return 'articles';
+  if (t.includes('patent') || t.includes('invention')) return 'patents';
+  if (t.includes('conference') || t.includes('proceeding')) return 'proceedings';
+  return 'other';
+}
+
+const KIND_LABEL: Record<string, string> = {
+  articles: 'Journal article',
+  patents: 'Patent disclosure',
+  proceedings: 'Conference proceeding',
+  other: 'Preprint',
+};
+
+function Authors({ authors }: { authors: string[] }) {
+  return (
+    <>
+      {authors.map((a, i) => (
+        <React.Fragment key={`${a}-${i}`}>
+          {i > 0 && ', '}
+          {/nyavor/i.test(a) ? <span className="font-semibold text-label">{a}</span> : a}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
 
 export default function PublicationsPage() {
   const [publications, setPublications] = useState<Publication[]>(SEED_PUBLICATIONS);
-  const [activeTab, setActiveTab] = useState<FilterTab>('All');
-  const [expandedAbstracts, setExpandedAbstracts] = useState<Record<string, boolean>>({});
-  const [selectedBibtexPub, setSelectedBibtexPub] = useState<Publication | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [citing, setCiting] = useState<Publication | null>(null);
+  const citeTrigger = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    async function loadPublications() {
+    (async () => {
       try {
-        const { data, error } = await supabase
-          .from('publications')
-          .select('*')
-          .order('year', { ascending: false });
-
-        if (!error && data && data.length > 0) {
-          setPublications(data as Publication[]);
-        }
-      } catch (err) {
-        console.warn('Falling back to seed publications data');
+        const { data, error } = await supabase.from('publications').select('*').order('year', { ascending: false });
+        if (!error && data && data.length > 0) setPublications(data as Publication[]);
+      } catch {
+        // keep seed data
       }
-    }
-    loadPublications();
+    })();
   }, []);
 
-  const toggleAbstract = (id: string) => {
-    setExpandedAbstracts((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleDownloadEndnote = (pub: Publication) => {
-    const content = generateEndnote(pub);
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${pub.title.slice(0, 15).replace(/[^a-zA-Z0-9]/g, '_')}.enw`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  const matchesCategory = (pub: Publication, tab: FilterTab) => {
-    if (tab === 'All') return true;
-    const t = String(pub.pub_type).toLowerCase();
-    if (tab === 'Peer-Reviewed Articles') return t === 'journal' || t.includes('article') || t.includes('peer');
-    if (tab === 'Patents / Inventions') return t === 'patent' || t.includes('patent') || t.includes('invention');
-    if (tab === 'Conference Proceedings') return t === 'conference' || t.includes('proceeding') || t.includes('inproceedings');
-    return true;
-  };
-
-  const filteredPubs = publications.filter((p) => matchesCategory(p, activeTab));
-
-  const formatBadgeLabel = (type: string) => {
-    const t = String(type).toLowerCase();
-    if (t === 'journal' || t.includes('article')) return 'Peer-Reviewed Journal';
-    if (t === 'patent' || t.includes('patent')) return 'Patent / Disclosure';
-    if (t === 'conference' || t.includes('conference')) return 'Conference Proceeding';
-    return type;
-  };
+  const visible = publications.filter((p) => filter === 'all' || kindOf(p) === filter);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-      <div className="space-y-4 max-w-3xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#25616D]/30 text-[#1B998B] border border-[#1B998B]/40">
-          <BookOpen className="w-3.5 h-3.5" />
-          Intellectual Property & Peer-Reviewed Literature
-        </div>
-        <h1 className="text-4xl font-extrabold text-white tracking-tight">
-          Publications & Patents
-        </h1>
-        <p className="text-base text-[#94A3B8] leading-relaxed">
-          Peer-reviewed articles, patent disclosures, and conference proceedings by <strong>Obed Tawiah Nyavor</strong> and collaborators.
-          Focusing on high-solids regolith vitrimers, biodegradable starch composites, and artificial muscle actuators.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#94A3B8] pt-1">
+    <Container className="space-y-10 pt-14 sm:pt-20">
+      <PageHeader eyebrow="Publications" title="Papers, patents and proceedings.">
+        High-solids regolith vitrimers, biodegradable starch composites and artificial muscle actuators, with
+        collaborators.
+        <span className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-subhead">
           <a
             href="https://scholar.google.com/citations?user=GuBTPAYAAAAJ"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#25616D]/20 text-[#1B998B] border border-[#1B998B]/30 hover:bg-[#1B998B]/20 transition-colors"
+            className="text-accent hover:underline underline-offset-4"
           >
-            <Award className="w-3.5 h-3.5" /> Google Scholar Profile
+            Google Scholar <span aria-hidden="true">↗</span>
           </a>
-          <span className="px-3 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300">
-            ORCID: 0009-0009-6711-3281
+          <span>
+            ORCID <span className="font-mono">0009-0009-6711-3281</span>
           </span>
-          <span className="px-3 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300">
-            ASME ID: 22099754409
-          </span>
-        </div>
-      </div>
+        </span>
+      </PageHeader>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#25616D]/30 pb-4">
-        {FILTER_TABS.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-lg font-mono text-xs transition-all duration-200 ${
-              activeTab === tab
-                ? 'bg-[#1B998B] text-[#0B132B] font-bold shadow-md shadow-[#1B998B]/20'
-                : 'bg-[#0B132B] text-[#94A3B8] hover:text-white border border-[#25616D]/30 hover:border-[#1B998B]/40'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label="Filter by type" options={OPTIONS} value={filter} onChange={setFilter} />
 
-      <div className="space-y-6">
-        {filteredPubs.map((pub) => {
-          const isExpanded = !!expandedAbstracts[pub.id];
+      {visible.length === 0 ? (
+        <p className="rounded-card bg-surface px-6 py-12 text-center text-subhead text-label-2">
+          No publications of this type yet.
+        </p>
+      ) : (
+        <ol className="overflow-hidden rounded-card bg-surface divide-y divide-label/10">
+          {visible.map((pub) => {
+            const isOpen = !!expanded[pub.id];
+            const abstractId = `abstract-${pub.id}`;
+            const doiHref = pub.doi?.startsWith('10.') ? `https://doi.org/${pub.doi}` : undefined;
 
-          return (
-            <article
-              key={pub.id}
-              className="p-6 rounded-2xl bg-[#0B132B]/80 border border-[#25616D]/30 hover:border-[#1B998B]/50 transition-all duration-200 space-y-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-[#25616D]/20 text-[#1B998B] border border-[#1B998B]/30">
-                    {formatBadgeLabel(pub.pub_type)}
-                  </span>
-                  <span className="text-xs font-mono text-[#94A3B8]">{pub.year}</span>
-                </div>
-                {pub.is_highlighted && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/30">
-                    <Sparkles className="w-3 h-3" /> Featured Work
-                  </span>
-                )}
-              </div>
+            return (
+              <li key={pub.id} className="grid grid-cols-1 gap-x-8 gap-y-2 p-6 sm:grid-cols-[4rem_1fr]">
+                <p className="font-mono text-subhead text-label-2">{pub.year}</p>
 
-              <div>
-                <h2 className="text-xl font-bold text-white leading-snug">{pub.title}</h2>
-                <p className="text-xs font-mono text-[#94A3B8] mt-1.5">
-                  {pub.authors.join(', ')}
-                </p>
-                <p className="text-xs font-mono text-[#1B998B] mt-0.5 font-semibold">
-                  {pub.venue}
-                </p>
-              </div>
+                <article className="min-w-0 space-y-2">
+                  <p className="flex flex-wrap items-center gap-x-3 text-footnote text-label-2">
+                    <span>{KIND_LABEL[kindOf(pub)]}</span>
+                    {pub.is_highlighted && (
+                      <span className="inline-flex items-center gap-1 text-accent">
+                        <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        Featured
+                      </span>
+                    )}
+                  </p>
+                  <h2 className="text-title-3 text-label">{pub.title}</h2>
+                  <p className="text-subhead text-label-2">
+                    <Authors authors={pub.authors} />
+                  </p>
+                  <p className="text-subhead italic text-label-2">{pub.venue}</p>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#25616D]/20">
-                <div className="flex flex-wrap items-center gap-2">
-                  {pub.abstract && (
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
+                    {pub.abstract && (
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={abstractId}
+                        onClick={() => setExpanded((s) => ({ ...s, [pub.id]: !s[pub.id] }))}
+                        className={buttonClass('tinted', 'small')}
+                      >
+                        Abstract
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => toggleAbstract(pub.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-mono text-xs bg-white/5 hover:bg-white/10 text-white transition-colors"
+                      onClick={(e) => {
+                        citeTrigger.current = e.currentTarget;
+                        setCiting(pub);
+                      }}
+                      className={buttonClass('tinted', 'small')}
                     >
-                      {isExpanded ? (
-                        <>
-                          Hide Abstract <ChevronUp className="w-3.5 h-3.5" />
-                        </>
-                      ) : (
-                        <>
-                          View Abstract <ChevronDown className="w-3.5 h-3.5" />
-                        </>
-                      )}
+                      Cite
                     </button>
+                    {pub.doi &&
+                      (doiHref ? (
+                        <a
+                          href={doiHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={buttonClass('plain', 'small')}
+                        >
+                          <span className="font-mono">{pub.doi}</span> <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        <span className="px-3.5 font-mono text-footnote text-label-2">{pub.doi}</span>
+                      ))}
+                  </div>
+
+                  {isOpen && pub.abstract && (
+                    <p id={abstractId} className="max-w-prose pt-3 text-subhead text-label/85">
+                      {pub.abstract}
+                    </p>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBibtexPub(pub)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-mono text-xs bg-white/5 hover:bg-white/10 text-white transition-colors"
-                  >
-                    <Code2 className="w-3.5 h-3.5 text-[#1B998B]" />
-                    Copy BibTeX
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadEndnote(pub)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-mono text-xs bg-white/5 hover:bg-white/10 text-white transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#1B998B]" />
-                    EndNote (.enw)
-                  </button>
-                </div>
-
-                {pub.doi && (
-                  <a
-                    href={pub.doi.startsWith('10.') ? `https://doi.org/${pub.doi}` : '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-xs text-[#1B998B] hover:underline"
-                  >
-                    DOI: {pub.doi} <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-
-              {isExpanded && pub.abstract && (
-                <div className="p-4 rounded-xl bg-[#070D1E] border border-[#25616D]/30 text-xs text-[#94A3B8] leading-relaxed">
-                  <span className="block font-mono text-[10px] uppercase text-[#1B998B] mb-1 font-bold">
-                    Executive Abstract
-                  </span>
-                  {pub.abstract}
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       <BibtexModal
-        isOpen={!!selectedBibtexPub}
-        publication={selectedBibtexPub}
-        onClose={() => setSelectedBibtexPub(null)}
+        isOpen={!!citing}
+        publication={citing}
+        onClose={() => {
+          setCiting(null);
+          citeTrigger.current?.focus();
+        }}
       />
-    </div>
+    </Container>
   );
 }

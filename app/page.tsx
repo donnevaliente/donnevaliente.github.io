@@ -4,334 +4,195 @@ import { supabase } from '@/lib/supabase';
 import { SEED_PROJECTS, SEED_NEWS } from '@/lib/seedData';
 import type { Project, NewsItem } from '@/lib/types';
 import { ProjectCard } from '@/components/ProjectCard';
-import {
-  FileText,
-  Award,
-  BookOpen,
-  GraduationCap,
-  ArrowRight,
-  Download,
-  Linkedin,
-  ExternalLink,
-  Cpu,
-  Flame,
-  Calendar,
-  Sparkles,
-  Zap,
-  Rocket,
-  CheckCircle2,
-} from 'lucide-react';
+import { ScaleRuler } from '@/components/ScaleRuler';
+import { SoftwareSection } from '@/components/SoftwareSection';
+import { Container, SectionHeader, buttonClass } from '@/components/ui';
 
 export const revalidate = 60;
 
 async function getFeaturedProjects(): Promise<Project[]> {
   try {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('is_featured', true)
-      .limit(3);
-
+    const { data, error } = await supabase.from('projects').select('*').eq('is_featured', true).limit(3);
     if (error || !data || data.length === 0) {
       return SEED_PROJECTS.filter((p) => p.is_featured).slice(0, 3);
     }
     return data as Project[];
-  } catch (err) {
+  } catch {
     return SEED_PROJECTS.filter((p) => p.is_featured).slice(0, 3);
   }
 }
 
 async function getLatestNews(): Promise<NewsItem[]> {
   try {
-    const { data, error } = await supabase
-      .from('news')
-      .select('*')
-      .order('date', { ascending: false })
-      .limit(4);
-
+    const { data, error } = await supabase.from('news').select('*').order('date', { ascending: false }).limit(4);
     if (error || !data || data.length === 0) {
       return SEED_NEWS.slice(0, 4);
     }
     return data as NewsItem[];
-  } catch (err) {
+  } catch {
     return SEED_NEWS.slice(0, 4);
   }
 }
 
+function formatDate(value: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+const FACTS = [
+  { term: 'Program', detail: 'Ph.D., Mechanical Engineering, LSU' },
+  { term: 'Funding', detail: 'NSF OIA-2418415 · OIA-1946231 (LAMDA)' },
+  { term: 'Venture', detail: 'Founder, A2MD' },
+  { term: 'Standing', detail: '4.0 GPA, Ph.D. and M.E.' },
+];
+
+const PROFILES = [
+  { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=GuBTPAYAAAAJ' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/obed-t-nyavor/' },
+  { label: 'ORCID', href: 'https://orcid.org/0009-0009-6711-3281' },
+];
+
+const A2MD_POINTS = [
+  { term: 'Process', detail: '50–60 wt% lunar regolith slurry extrusion' },
+  { term: 'Programs', detail: 'NASA Moon-to-Mars (LI-7) and commercial ISRU' },
+  { term: 'Model', detail: 'SBIR/STTR plus B2B consulting' },
+  { term: 'Launch', detail: 'Commercial target, 2030' },
+];
+
 export default async function HomePage() {
-  const featuredProjects = await getFeaturedProjects();
-  const latestNews = await getLatestNews();
+  const [featuredProjects, latestNews] = await Promise.all([getFeaturedProjects(), getLatestNews()]);
 
   return (
-    <div className="space-y-24">
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden pt-8 pb-16 lg:pt-16 lg:pb-24 border-b border-[#25616D]/30">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20 bg-deeptech-grid"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#1B998B]/15 rounded-full blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
+    <div className="space-y-24 sm:space-y-32">
+      {/* Introduction */}
+      <Container className="pt-14 sm:pt-24">
+        <div className="max-w-4xl">
+          <p className="text-callout font-semibold text-label">Obed Tawiah Nyavor</p>
+          <h1 className="mt-3 text-display text-label">
+            Bridging quantum kinetics and extreme additive manufacturing.
+          </h1>
+          <p className="mt-6 max-w-prose text-lead text-label-2">
+            Doctoral researcher in Mechanical Engineering at Louisiana State University and founder of A2MD. I design
+            associative vitrimer composites, print 50–60 wt% lunar regolith for NASA Moon-to-Mars, and build
+            electrospun artificial muscles.
+          </p>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-8 space-y-6">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#25616D]/30 text-[#1B998B] border border-[#1B998B]/40">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" />
-                  Dynamic Polymer Networks (Vitrimers)
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-white/5 text-[#94A3B8] border border-white/10">
-                  <Cpu className="w-3.5 h-3.5 text-[#1B998B]" />
-                  Multiscale Modeling & Additive Systems
-                </span>
-              </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/research" className={buttonClass('filled')}>
+              Explore research
+            </Link>
+            <a href="/cv.pdf" download className={buttonClass('tinted')}>
+              Download CV
+            </a>
+          </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
-                Bridging Quantum Kinetics to{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#F8FAFC] to-[#1B998B]">
-                  Extreme Additive Manufacturing
-                </span>.
-              </h1>
-
-              <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-2xl">
-                I am <strong>Obed Tawiah Nyavor</strong> — Doctoral Materials Scientist at Louisiana State University
-                and Founder of <strong>A2MD</strong>. I pioneer associative vitrimer composites, high-solids (50–60 wt%)
-                lunar regolith 3D printing for NASA Moon-to-Mars initiatives, and electrospun artificial muscles.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  href="/research"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg font-mono text-sm font-bold text-[#0B132B] bg-[#1B998B] hover:bg-[#1B998B]/90 transition-all duration-200 shadow-lg shadow-[#1B998B]/20 focus:outline-none focus:ring-2 focus:ring-[#1B998B]"
-                >
-                  Explore Research <ArrowRight className="w-4 h-4" />
-                </Link>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-subhead" aria-label="Profiles">
+            {PROFILES.map((p) => (
+              <li key={p.href}>
                 <a
-                  href="/cv.pdf"
-                  download
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg font-mono text-sm font-semibold text-white bg-[#25616D]/40 hover:bg-[#25616D]/70 transition-all duration-200 border border-[#25616D] focus:outline-none focus:ring-2 focus:ring-[#25616D]"
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:underline underline-offset-4"
                 >
-                  <Download className="w-4 h-4 text-[#1B998B]" />
-                  Download CV
+                  {p.label} <span aria-hidden="true">↗</span>
                 </a>
-
-                <div className="flex items-center gap-2 pl-2 border-l border-[#25616D]/40">
-                  <a
-                    href="https://scholar.google.com/citations?user=GuBTPAYAAAAJ"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-white/5 hover:bg-[#1B998B]/20 text-[#94A3B8] hover:text-[#1B998B] transition-colors"
-                    title="Google Scholar Profile"
-                    aria-label="Google Scholar Profile"
-                  >
-                    <BookOpen className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/in/obed-t-nyavor/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-white/5 hover:bg-[#1B998B]/20 text-[#94A3B8] hover:text-[#1B998B] transition-colors"
-                    title="LinkedIn Profile"
-                    aria-label="LinkedIn Profile"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                  </a>
-                  <a
-                    href="https://orcid.org/0009-0009-6711-3281"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-white/5 hover:bg-[#1B998B]/20 text-[#94A3B8] hover:text-[#1B998B] transition-colors"
-                    title="ORCID Record"
-                    aria-label="ORCID Record"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Metrics Counters */}
-            <div className="lg:col-span-4 grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-[#0B132B]/60 border border-[#25616D]/30 backdrop-blur-sm hover:border-[#1B998B]/60 transition-all duration-300">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-[#94A3B8] uppercase">Publications</span>
-                  <FileText className="w-4 h-4 text-[#1B998B]" />
-                </div>
-                <div className="text-3xl font-extrabold text-white font-mono">5+</div>
-                <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">J. Appl. Polym. Sci, SPE</p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0B132B]/60 border border-[#25616D]/30 backdrop-blur-sm hover:border-[#1B998B]/60 transition-all duration-300">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-[#94A3B8] uppercase">GPA / Honors</span>
-                  <Award className="w-4 h-4 text-[#1B998B]" />
-                </div>
-                <div className="text-3xl font-extrabold text-white font-mono">4.0</div>
-                <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">Ph.D. & M.E. Standing</p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0B132B]/60 border border-[#25616D]/30 backdrop-blur-sm hover:border-[#1B998B]/60 transition-all duration-300">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-[#94A3B8] uppercase">Grants</span>
-                  <Cpu className="w-4 h-4 text-[#1B998B]" />
-                </div>
-                <div className="text-3xl font-extrabold text-white font-mono">NSF</div>
-                <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">OIA-2418415 / LAMDA</p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#0B132B]/60 border border-[#25616D]/30 backdrop-blur-sm hover:border-[#1B998B]/60 transition-all duration-300">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono text-[#94A3B8] uppercase">Role</span>
-                  <GraduationCap className="w-4 h-4 text-[#1B998B]" />
-                </div>
-                <div className="text-3xl font-extrabold text-white font-mono">Ph.D.</div>
-                <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">LSU Mech. Engineering</p>
-              </div>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
+      </Container>
 
-      {/* VENTURE SHOWCASE: A2MD - BRIDGING THE LAB-TO-FAB GAP */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#0B132B] via-[#0D1E38] to-[#0B132B] border border-[#25616D]/60 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#1B998B]/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative">
-            <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#1B998B]/20 text-[#1B998B] border border-[#1B998B]/40">
-                <Rocket className="w-3.5 h-3.5 text-[#1B998B]" />
-                Venture Showcase // A2MD
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
-                A2MD: Bridging the <span className="text-[#1B998B]">Lab-to-Fab Gap</span>
-              </h2>
-              <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed max-w-2xl">
-                Advanced Autonomous Materials, Manufacturing and Design (<strong>A2MD</strong>) overcomes the critical bottleneck
-                where laboratory chemistries fail during manufacturing scale-up. We unite predictive computational design
-                (MGI framework, ORCA DFT, LAMMPS MD) with tailor-engineered process hardware (custom PLC/Arduino extrusion systems).
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono text-[#F8FAFC]">
-                <div className="flex items-center gap-2 bg-[#070D1E]/60 p-3 rounded-lg border border-[#25616D]/40">
-                  <CheckCircle2 className="w-4 h-4 text-[#1B998B] shrink-0" />
-                  <span>50–60 wt% Lunar Regolith Slurry Extrusion</span>
-                </div>
-                <div className="flex items-center gap-2 bg-[#070D1E]/60 p-3 rounded-lg border border-[#25616D]/40">
-                  <CheckCircle2 className="w-4 h-4 text-[#1B998B] shrink-0" />
-                  <span>NASA Moon-to-Mars (LI-7) & Commercial ISRU</span>
-                </div>
-                <div className="flex items-center gap-2 bg-[#070D1E]/60 p-3 rounded-lg border border-[#25616D]/40">
-                  <CheckCircle2 className="w-4 h-4 text-[#1B998B] shrink-0" />
-                  <span>Dual Model: SBIR/STTR + B2B Consulting</span>
-                </div>
-                <div className="flex items-center gap-2 bg-[#070D1E]/60 p-3 rounded-lg border border-[#25616D]/40">
-                  <CheckCircle2 className="w-4 h-4 text-[#1B998B] shrink-0" />
-                  <span>Target Commercial Launch: 2030</span>
-                </div>
-              </div>
+      {/* Signature: length-scale ruler, then the facts it rests on */}
+      <Container className="space-y-6">
+        <ScaleRuler />
+        <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-card bg-label/10 sm:grid-cols-2 lg:grid-cols-4">
+          {FACTS.map((f) => (
+            <div key={f.term} className="bg-surface px-6 py-5">
+              <dt className="text-footnote text-label-2">{f.term}</dt>
+              <dd className="mt-1 text-subhead font-medium text-label">{f.detail}</dd>
             </div>
+          ))}
+        </dl>
+      </Container>
 
-            <div className="lg:col-span-4 flex flex-col justify-center space-y-4 p-6 rounded-2xl bg-[#070D1E] border border-[#25616D]/50 text-center">
-              <Zap className="w-8 h-8 text-amber-400 mx-auto" />
-              <h3 className="text-base font-bold text-white font-mono">Partner with A2MD</h3>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Exploring spaceflight payload integrations, extreme composite scaling, or predictive computational rheology.
-              </p>
-              <Link
-                href="/about#a2md"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1B998B] hover:bg-[#1B998B]/90 text-[#0B132B] font-mono text-xs font-bold uppercase transition-colors"
-              >
-                Read Venture Strategy <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURED BREAKTHROUGHS SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#1B998B] uppercase tracking-wider mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              Core Technical Contributions
-            </div>
-            <h2 className="text-3xl font-extrabold text-white tracking-tight">
-              Featured Breakthroughs
-            </h2>
-          </div>
-          <Link
-            href="/research"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-[#1B998B] hover:text-[#1B998B]/80 transition-colors"
-          >
-            View all projects & datasets <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Featured research */}
+      <Container className="space-y-8">
+        <SectionHeader title="Featured research" action={{ href: '/research', label: 'All research' }} />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {featuredProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
         </div>
-      </section>
+      </Container>
 
-      {/* LATEST NEWS & MILESTONES TIMELINE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="border-t border-[#25616D]/30 pt-12">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <div className="text-xs font-mono text-[#1B998B] uppercase tracking-wider mb-2">
-                Timeline & Announcements
-              </div>
-              <h2 className="text-2xl font-bold text-white tracking-tight">
-                Latest News & Milestones
-              </h2>
-            </div>
+      {/* Software */}
+      <Container>
+        <SoftwareSection />
+      </Container>
+
+      {/* A2MD */}
+      <Container>
+        <section
+          aria-labelledby="a2md-heading"
+          className="grid grid-cols-1 gap-10 rounded-card bg-surface p-6 sm:p-10 lg:grid-cols-12"
+        >
+          <div className="space-y-4 lg:col-span-7">
+            <p className="text-subhead font-medium text-label-2">Venture</p>
+            <h2 id="a2md-heading" className="text-title-2 text-label">
+              A2MD closes the lab-to-fab gap.
+            </h2>
+            <p className="text-body text-label-2">
+              New chemistries often fail at manufacturing scale-up. Advanced Autonomous Materials, Manufacturing and
+              Design pairs predictive computational design (MGI, ORCA DFT, LAMMPS MD) with purpose-built process
+              hardware, so a formulation and the machine that prints it are designed together.
+            </p>
+            <Link href="/about#a2md" className={buttonClass('plain', 'small') + ' -ml-3.5'}>
+              Read the venture strategy <span aria-hidden="true">›</span>
+            </Link>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {latestNews.map((item) => (
-              <div
-                key={item.id}
-                className="p-6 rounded-2xl bg-[#0B132B]/80 border border-[#25616D]/30 flex flex-col justify-between space-y-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#94A3B8]">
-                    <Calendar className="w-3.5 h-3.5 text-[#1B998B] shrink-0" />
-                    <span>{item.date}</span>
-                  </div>
-                  <span className="inline-block text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-[#25616D]/20 text-[#1B998B] border border-[#1B998B]/30">
-                    {item.category}
-                  </span>
-                  <h3 className="text-sm font-bold text-white leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-[#94A3B8] leading-relaxed line-clamp-3">
-                    {item.description}
-                  </p>
-                </div>
-
-                {item.external_url && (
-                  <div className="pt-2">
-                    <a
-                      href={item.external_url}
-                      target={item.external_url.startsWith('http') ? '_blank' : '_self'}
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-mono text-[#1B998B] hover:underline"
-                    >
-                      Read full announcement <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                )}
+          <dl className="divide-y divide-label/10 lg:col-span-5">
+            {A2MD_POINTS.map((p) => (
+              <div key={p.term} className="flex items-baseline justify-between gap-6 py-3.5 first:pt-0 last:pb-0">
+                <dt className="text-subhead text-label-2">{p.term}</dt>
+                <dd className="text-right text-subhead font-medium text-label">{p.detail}</dd>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+          </dl>
+        </section>
+      </Container>
+
+      {/* News */}
+      <Container className="space-y-8">
+        <SectionHeader title="Latest news" />
+        <ol className="divide-y divide-label/10 border-y border-label/10">
+          {latestNews.map((item) => (
+            <li key={item.id} className="grid grid-cols-1 gap-x-8 gap-y-1 py-6 sm:grid-cols-[9rem_1fr]">
+              <div className="text-footnote text-label-2">
+                <time dateTime={item.date} className="font-mono">
+                  {formatDate(item.date)}
+                </time>
+                <span className="block">{item.category}</span>
+              </div>
+              <div className="max-w-prose">
+                <h3 className="text-callout font-semibold text-label">{item.title}</h3>
+                <p className="mt-1 text-subhead text-label-2">{item.description}</p>
+                {item.external_url && (
+                  <a
+                    href={item.external_url}
+                    target={item.external_url.startsWith('http') ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-subhead text-accent hover:underline underline-offset-4"
+                  >
+                    Read more <span aria-hidden="true">{item.external_url.startsWith('http') ? '↗' : '›'}</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Container>
     </div>
   );
 }

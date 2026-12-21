@@ -237,7 +237,7 @@ export default function AdminPage() {
   };
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center font-mono text-sm text-[#94A3B8]">
+      <div className="min-h-[70vh] flex items-center justify-center font-mono text-sm text-label-2">
         Authenticating Researcher Access...
       </div>
     );
@@ -246,19 +246,19 @@ export default function AdminPage() {
   if (!session) {
     return (
       <div className="max-w-md mx-auto my-16 px-4">
-        <div className="rounded-2xl bg-[#0B132B] border border-[#25616D] p-8 shadow-2xl">
+        <div className="rounded-2xl bg-surface border border-label/15 p-8 shadow-2xl">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2.5 rounded-lg bg-[#25616D]/30 border border-[#1B998B]/40">
-              <Lock className="w-5 h-5 text-[#1B998B]" />
+            <div className="p-2.5 rounded-lg bg-accent/10 border border-accent/40">
+              <Lock className="w-5 h-5 text-accent" />
             </div>
             <div>
-              <h1 className="font-mono text-lg font-bold text-white">Researcher Gateway</h1>
-              <p className="font-mono text-xs text-[#94A3B8]">Authenticated Operations Console</p>
+              <h1 className="font-mono text-lg font-bold text-label">Researcher Gateway</h1>
+              <p className="font-mono text-xs text-label-2">Authenticated Operations Console</p>
             </div>
           </div>
 
           {authError && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs font-mono flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {authError}
             </div>
@@ -266,7 +266,7 @@ export default function AdminPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Academic Identity / Email
               </label>
               <input
@@ -274,12 +274,12 @@ export default function AdminPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B]"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2.5 text-sm text-label font-mono focus:outline-none focus:ring-2 focus:ring-accent"
                 placeholder="nyavor.obed@gmail.com"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Access Password
               </label>
               <input
@@ -287,12 +287,12 @@ export default function AdminPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B]"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2.5 text-sm text-label font-mono focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-[#1B998B] hover:bg-[#1B998B]/90 text-[#0B132B] font-mono text-xs font-bold tracking-wider uppercase transition-colors"
+              className="w-full py-2.5 rounded-lg bg-accent hover:bg-accent/90 text-on-accent font-mono text-xs font-bold tracking-wider uppercase transition-colors"
             >
               Sign In to Admin
             </button>
@@ -304,32 +304,32 @@ export default function AdminPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 p-6 rounded-2xl bg-[#0B132B] border border-[#25616D]">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-6 rounded-2xl bg-surface border border-label/15">
         <div className="flex items-center gap-3">
-          <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="w-3 h-3 rounded-full bg-success animate-pulse" />
           <div>
-            <h1 className="text-xl font-bold font-mono text-white">Laboratory Admin Portal</h1>
-            <p className="text-xs font-mono text-[#94A3B8]">
-              Active Researcher Session: <span className="text-[#1B998B]">{session.user.email}</span>
+            <h1 className="text-xl font-bold font-mono text-label">Laboratory Admin Portal</h1>
+            <p className="text-xs font-mono text-label-2">
+              Active Researcher Session: <span className="text-accent">{session.user.email}</span>
             </p>
           </div>
         </div>
         <button
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-rose-500/20 text-xs font-mono text-[#94A3B8] hover:text-rose-400 border border-white/10 transition-colors"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-label/5 hover:bg-danger/20 text-xs font-mono text-label-2 hover:text-danger border border-label/10 transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" />
           Sign Out
         </button>
       </div>
 
-      <div className="flex flex-wrap border-b border-[#25616D]/40 gap-2">
+      <div className="flex flex-wrap border-b border-label/15 gap-2">
         <button
           onClick={() => setActiveTab('publications')}
           className={`flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-medium border-b-2 transition-all ${
             activeTab === 'publications'
-              ? 'border-[#1B998B] text-[#1B998B]'
-              : 'border-transparent text-[#94A3B8] hover:text-white'
+              ? 'border-accent text-accent'
+              : 'border-transparent text-label-2 hover:text-label'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -339,8 +339,8 @@ export default function AdminPage() {
           onClick={() => setActiveTab('projects')}
           className={`flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-medium border-b-2 transition-all ${
             activeTab === 'projects'
-              ? 'border-[#1B998B] text-[#1B998B]'
-              : 'border-transparent text-[#94A3B8] hover:text-white'
+              ? 'border-accent text-accent'
+              : 'border-transparent text-label-2 hover:text-label'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -350,8 +350,8 @@ export default function AdminPage() {
           onClick={() => setActiveTab('media')}
           className={`flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-medium border-b-2 transition-all ${
             activeTab === 'media'
-              ? 'border-[#1B998B] text-[#1B998B]'
-              : 'border-transparent text-[#94A3B8] hover:text-white'
+              ? 'border-accent text-accent'
+              : 'border-transparent text-label-2 hover:text-label'
           }`}
         >
           <Upload className="w-4 h-4" />
@@ -361,8 +361,8 @@ export default function AdminPage() {
           onClick={() => setActiveTab('news')}
           className={`flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-medium border-b-2 transition-all ${
             activeTab === 'news'
-              ? 'border-[#1B998B] text-[#1B998B]'
-              : 'border-transparent text-[#94A3B8] hover:text-white'
+              ? 'border-accent text-accent'
+              : 'border-transparent text-label-2 hover:text-label'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -370,25 +370,25 @@ export default function AdminPage() {
         </button>
       </div>
       {activeTab === 'publications' && (
-        <div className="rounded-2xl bg-[#0B132B] border border-[#25616D]/40 p-6">
-          <h2 className="text-base font-bold font-mono text-white mb-4">
+        <div className="rounded-2xl bg-surface border border-label/15 p-6">
+          <h2 className="text-base font-bold font-mono text-label mb-4">
             Register New Academic Publication or Patent
           </h2>
           {pubStatus && (
-            <div className="mb-4 p-3 rounded-lg bg-[#25616D]/30 border border-[#1B998B]/40 text-[#1B998B] text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-accent/10 border border-accent/40 text-accent text-xs font-mono flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {pubStatus}
             </div>
           )}
           {pubError && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs font-mono flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {pubError}
             </div>
           )}
           <form onSubmit={handlePublicationSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Paper / Patent Title *
               </label>
               <input
@@ -396,12 +396,12 @@ export default function AdminPage() {
                 required
                 value={pubTitle}
                 onChange={(e) => setPubTitle(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono focus:ring-1 focus:ring-[#1B998B]"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono focus:ring-1 focus:ring-accent"
                 placeholder="Extrusion-Based Additive Manufacturing of Regolith-Filled Shape Memory Vitrimer..."
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Authors (comma-separated) *
               </label>
               <input
@@ -409,12 +409,12 @@ export default function AdminPage() {
                 required
                 value={pubAuthors}
                 onChange={(e) => setPubAuthors(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="O. Nyavor, K. Gyabaah, P. Mensah, G. Li"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Journal / Venue / Patent Office *
               </label>
               <input
@@ -422,12 +422,12 @@ export default function AdminPage() {
                 required
                 value={pubVenue}
                 onChange={(e) => setPubVenue(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="Journal of Applied Polymer Science / SPE Polymers / USPTO"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Publication Year *
               </label>
               <input
@@ -435,17 +435,17 @@ export default function AdminPage() {
                 required
                 value={pubYear}
                 onChange={(e) => setPubYear(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Publication Type (Schema Constraint Mapped) *
               </label>
               <select
                 value={pubType}
                 onChange={(e) => setPubType(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
               >
                 <option value="journal">Peer-Reviewed Article (journal)</option>
                 <option value="patent">Patent / Invention Disclosure (patent)</option>
@@ -454,48 +454,48 @@ export default function AdminPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 DOI / Patent Reference Number
               </label>
               <input
                 type="text"
                 value={pubDoi}
                 onChange={(e) => setPubDoi(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="10.1002/app.71108"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 PDF Document URL (from Bucket)
               </label>
               <input
                 type="url"
                 value={pubPdfUrl}
                 onChange={(e) => setPubPdfUrl(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="https://.../documents/paper.pdf"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">Abstract</label>
+              <label className="block text-xs font-mono text-label-2 mb-1">Abstract</label>
               <textarea
                 rows={3}
                 value={pubAbstract}
                 onChange={(e) => setPubAbstract(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="Executive synopsis of the methodology, regolith kinetics, and results..."
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Custom BibTeX Block (Optional - auto-generated if blank)
               </label>
               <textarea
                 rows={3}
                 value={pubBibtex}
                 onChange={(e) => setPubBibtex(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-xs text-[#F8FAFC] font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-xs text-label font-mono"
                 placeholder="@article{nyavor2026,...}"
               />
             </div>
@@ -505,16 +505,16 @@ export default function AdminPage() {
                 id="highlight"
                 checked={pubHighlighted}
                 onChange={(e) => setPubHighlighted(e.target.checked)}
-                className="rounded border-[#25616D] text-[#1B998B] focus:ring-[#1B998B]"
+                className="rounded border-label/15 text-accent focus:ring-accent"
               />
-              <label htmlFor="highlight" className="text-xs font-mono text-[#94A3B8]">
+              <label htmlFor="highlight" className="text-xs font-mono text-label-2">
                 Feature prominently on publications index
               </label>
             </div>
             <div className="md:col-span-2 pt-2">
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-lg bg-[#1B998B] hover:bg-[#1B998B]/90 text-[#0B132B] font-mono text-xs font-bold uppercase transition-colors"
+                className="px-6 py-2.5 rounded-lg bg-accent hover:bg-accent/90 text-on-accent font-mono text-xs font-bold uppercase transition-colors"
               >
                 Publish Publication
               </button>
@@ -523,25 +523,25 @@ export default function AdminPage() {
         </div>
       )}
       {activeTab === 'projects' && (
-        <div className="rounded-2xl bg-[#0B132B] border border-[#25616D]/40 p-6">
-          <h2 className="text-base font-bold font-mono text-white mb-4">
+        <div className="rounded-2xl bg-surface border border-label/15 p-6">
+          <h2 className="text-base font-bold font-mono text-label mb-4">
             Create or Update Research Initiative
           </h2>
           {projStatus && (
-            <div className="mb-4 p-3 rounded-lg bg-[#25616D]/30 border border-[#1B998B]/40 text-[#1B998B] text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-accent/10 border border-accent/40 text-accent text-xs font-mono flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {projStatus}
             </div>
           )}
           {projError && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs font-mono flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {projError}
             </div>
           )}
           <form onSubmit={handleProjectSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Project Title *
               </label>
               <input
@@ -549,30 +549,30 @@ export default function AdminPage() {
                 required
                 value={projTitle}
                 onChange={(e) => setProjTitle(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="A2MD: Advanced Autonomous Materials Manufacturing..."
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 URL Slug (Optional - auto generated)
               </label>
               <input
                 type="text"
                 value={projSlug}
                 onChange={(e) => setProjSlug(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="a2md-autonomous-materials-manufacturing"
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Primary Category (Schema Audited) *
               </label>
               <select
                 value={projCategory}
                 onChange={(e) => setProjCategory(e.target.value as ProjectCategory)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
               >
                 <option value="Additive Manufacturing & Hardware">Additive Manufacturing & Hardware</option>
                 <option value="Vitrimers & Smart Polymers">Vitrimers & Smart Polymers</option>
@@ -581,31 +581,31 @@ export default function AdminPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Cover Media Image URL
               </label>
               <input
                 type="url"
                 value={projHeroImage}
                 onChange={(e) => setProjHeroImage(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="https://.../portfolio-media/cover.png"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Gallery Image URLs (comma-separated)
               </label>
               <input
                 type="text"
                 value={projGalleryUrls}
                 onChange={(e) => setProjGalleryUrls(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="https://.../img1.png, https://.../img2.png"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Executive Summary *
               </label>
               <textarea
@@ -613,12 +613,12 @@ export default function AdminPage() {
                 required
                 value={projSummary}
                 onChange={(e) => setProjSummary(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="Concise overview for research cards..."
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Technical Content / Methodology (Markdown) *
               </label>
               <textarea
@@ -626,19 +626,19 @@ export default function AdminPage() {
                 required
                 value={projContent}
                 onChange={(e) => setProjContent(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-xs font-mono text-white"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-xs font-mono text-label"
                 placeholder="### Experimental Hardware&#10;- Custom Arduino extruder...&#10;### Computational Framework&#10;- LAMMPS NPT ensemble..."
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Tags (comma-separated)
               </label>
               <input
                 type="text"
                 value={projTags}
                 onChange={(e) => setProjTags(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="Arduino, LAMMPS, Lunar Regolith, 3D Printing, A2MD"
               />
             </div>
@@ -648,16 +648,16 @@ export default function AdminPage() {
                 id="featured"
                 checked={projFeatured}
                 onChange={(e) => setProjFeatured(e.target.checked)}
-                className="rounded border-[#25616D] text-[#1B998B] focus:ring-[#1B998B]"
+                className="rounded border-label/15 text-accent focus:ring-accent"
               />
-              <label htmlFor="featured" className="text-xs font-mono text-[#94A3B8]">
+              <label htmlFor="featured" className="text-xs font-mono text-label-2">
                 Feature as Breakthrough on Homepage
               </label>
             </div>
             <div className="md:col-span-2 pt-2">
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-lg bg-[#1B998B] hover:bg-[#1B998B]/90 text-[#0B132B] font-mono text-xs font-bold uppercase transition-colors"
+                className="px-6 py-2.5 rounded-lg bg-accent hover:bg-accent/90 text-on-accent font-mono text-xs font-bold uppercase transition-colors"
               >
                 Save Project
               </button>
@@ -667,47 +667,47 @@ export default function AdminPage() {
       )}
 
       {activeTab === 'media' && (
-        <div className="rounded-2xl bg-[#0B132B] border border-[#25616D]/40 p-6 space-y-6">
-          <h2 className="text-base font-bold font-mono text-white">
+        <div className="rounded-2xl bg-surface border border-label/15 p-6 space-y-6">
+          <h2 className="text-base font-bold font-mono text-label">
             Upload to Supabase Storage Buckets
           </h2>
           <form onSubmit={handleFileUpload} className="space-y-4 max-w-xl">
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Target Bucket *
               </label>
               <select
                 value={selectedBucket}
                 onChange={(e) => setSelectedBucket(e.target.value as any)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
               >
                 <option value="portfolio-media">portfolio-media (Images, Schematics, Diagrams)</option>
                 <option value="documents">documents (PDF Preprints, Manuscripts, CV)</option>
               </select>
             </div>
 
-            <div className="border-2 border-dashed border-[#25616D]/60 rounded-xl p-8 text-center bg-[#070D1E]/60">
-              <FileUp className="w-10 h-10 text-[#1B998B] mx-auto mb-3" />
+            <div className="border-2 border-dashed border-label/15 rounded-xl p-8 text-center bg-label/[0.04]">
+              <FileUp className="w-10 h-10 text-accent mx-auto mb-3" />
               <input
                 type="file"
                 required
                 onChange={(e) => setFileToUpload(e.target.files?.[0] || null)}
-                className="text-xs text-[#94A3B8] file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-mono file:bg-[#1B998B] file:text-[#0B132B] hover:file:bg-[#1B998B]/80 cursor-pointer"
+                className="text-xs text-label-2 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-mono file:bg-accent file:text-on-accent hover:file:bg-accent/80 cursor-pointer"
               />
             </div>
 
             <button
               type="submit"
               disabled={uploadProgress || !fileToUpload}
-              className="px-6 py-2.5 rounded-lg bg-[#1B998B] disabled:opacity-50 text-[#0B132B] font-mono text-xs font-bold uppercase transition-colors"
+              className="px-6 py-2.5 rounded-lg bg-accent disabled:opacity-50 text-on-accent font-mono text-xs font-bold uppercase transition-colors"
             >
               {uploadProgress ? 'Transmitting to Supabase...' : 'Confirm Upload'}
             </button>
           </form>
 
           {uploadedUrl && (
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs">
+            <div className="p-4 rounded-xl bg-success/10 border border-success/30 space-y-2">
+              <div className="flex items-center gap-2 text-success font-mono text-xs">
                 <FileCheck className="w-4 h-4 shrink-0" />
                 Asset deployed. Public URL auto-populated:
               </div>
@@ -716,12 +716,12 @@ export default function AdminPage() {
                   type="text"
                   readOnly
                   value={uploadedUrl}
-                  className="w-full bg-[#070D1E] text-xs font-mono text-[#F8FAFC] p-2 rounded border border-emerald-500/30"
+                  className="w-full bg-canvas text-xs font-mono text-label p-2 rounded border border-success/30"
                 />
                 <button
                   type="button"
                   onClick={() => navigator.clipboard.writeText(uploadedUrl)}
-                  className="p-2 rounded bg-white/10 hover:bg-white/20 text-white"
+                  className="p-2 rounded bg-label/10 hover:bg-label/20 text-label"
                   title="Copy CDN Link"
                 >
                   <Copy className="w-4 h-4" />
@@ -733,25 +733,25 @@ export default function AdminPage() {
       )}
 
       {activeTab === 'news' && (
-        <div className="rounded-2xl bg-[#0B132B] border border-[#25616D]/40 p-6">
-          <h2 className="text-base font-bold font-mono text-white mb-4">
+        <div className="rounded-2xl bg-surface border border-label/15 p-6">
+          <h2 className="text-base font-bold font-mono text-label mb-4">
             Post Milestone or News Bulletin
           </h2>
           {newsStatus && (
-            <div className="mb-4 p-3 rounded-lg bg-[#25616D]/30 border border-[#1B998B]/40 text-[#1B998B] text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-accent/10 border border-accent/40 text-accent text-xs font-mono flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {newsStatus}
             </div>
           )}
           {newsError && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs font-mono flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {newsError}
             </div>
           )}
           <form onSubmit={handleNewsSubmit} className="space-y-4 max-w-2xl">
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Headline *
               </label>
               <input
@@ -759,35 +759,35 @@ export default function AdminPage() {
                 required
                 value={newsTitle}
                 onChange={(e) => setNewsTitle(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="A2MD Deep-Tech Pipeline Announced..."
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-mono text-[#94A3B8] mb-1">Date *</label>
+                <label className="block text-xs font-mono text-label-2 mb-1">Date *</label>
                 <input
                   type="date"
                   required
                   value={newsDate}
                   onChange={(e) => setNewsDate(e.target.value)}
-                  className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                  className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-mono text-[#94A3B8] mb-1">Category *</label>
+                <label className="block text-xs font-mono text-label-2 mb-1">Category *</label>
                 <input
                   type="text"
                   required
                   value={newsCategory}
                   onChange={(e) => setNewsCategory(e.target.value)}
-                  className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                  className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                   placeholder="Keynote / Fellowship / Grant / A2MD"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 Description *
               </label>
               <textarea
@@ -795,25 +795,25 @@ export default function AdminPage() {
                 required
                 value={newsDescription}
                 onChange={(e) => setNewsDescription(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="Details of the symposium, keynote, or grant..."
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-[#94A3B8] mb-1">
+              <label className="block text-xs font-mono text-label-2 mb-1">
                 External Link (Optional)
               </label>
               <input
                 type="url"
                 value={newsUrl}
                 onChange={(e) => setNewsUrl(e.target.value)}
-                className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono"
+                className="w-full rounded-lg bg-canvas border border-label/15 px-3.5 py-2 text-sm text-label font-mono"
                 placeholder="https://doi.org/10.1002/..."
               />
             </div>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-lg bg-[#1B998B] hover:bg-[#1B998B]/90 text-[#0B132B] font-mono text-xs font-bold uppercase transition-colors"
+              className="px-6 py-2.5 rounded-lg bg-accent hover:bg-accent/90 text-on-accent font-mono text-xs font-bold uppercase transition-colors"
             >
               Broadcast Milestone
             </button>

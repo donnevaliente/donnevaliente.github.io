@@ -2,52 +2,103 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Channels are space-separated RGB so Tailwind can apply
+ * opacity (e.g. bg-label/5 for fills, border-label/10 for separators).
+ *
+ * Contrast (WCAG), light appearance:
+ *   label   #1D1D1F on canvas #F5F5F7  15.5:1
+ *   label-2 #6E6E73 on canvas #F5F5F7   4.7:1   on surface #FFFFFF 5.1:1
+ *   accent  #0A7A6E on canvas #F5F5F7   4.8:1   on surface #FFFFFF 5.2:1
+ *   on-accent #FFFFFF on accent         5.2:1
+ * Dark appearance:
+ *   label   #F5F5F7 on canvas #000000  19.3:1
+ *   label-2 #A1A1A6 on surface #1C1C1E  6.6:1
+ *   accent  #3DC2B2 on surface #1C1C1E  7.7:1
+ *   on-accent #000000 on accent         9.6:1
+ */
 :root {
-  --background: #0B132B;
-  --foreground: #F8FAFC;
-  --deep-slate: #0B132B;
-  --deep-teal: #25616D;
-  --sea-green: #1B998B;
-  --muted-slate: #94A3B8;
-  --crisp-white: #F8FAFC;
+  color-scheme: light dark;
+  --canvas: 245 245 247;
+  --surface: 255 255 255;
+  --label: 29 29 31;
+  --label-2: 110 110 115;
+  --accent: 10 122 110;
+  --on-accent: 255 255 255;
+  --danger: 191 38 28;
+  --success: 22 122 52;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: 0 0 0;
+    --surface: 28 28 30;
+    --label: 245 245 247;
+    --label-2: 161 161 166;
+    --accent: 61 194 178;
+    --on-accent: 0 0 0;
+    --danger: 255 105 97;
+    --success: 48 209 88;
+  }
+}
+
+/* Increase Contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: 72 72 77;
+    --accent: 0 92 83;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --label-2: 209 209 214;
+    --accent: 110 225 211;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  background-color: rgb(var(--canvas));
+  color: rgb(var(--label));
+  font-feature-settings: 'kern';
   overflow-x: hidden;
 }
 
-.bg-deeptech-grid {
-  background-image: 
-    radial-gradient(rgba(27, 153, 139, 0.15) 1px, transparent 1px),
-    radial-gradient(rgba(37, 97, 109, 0.1) 1px, #0B132B 1px);
-  background-size: 32px 32px;
-  background-position: 0 0, 16px 16px;
+/* Floating navigation material: translucent only where it floats above content. */
+.material-bar {
+  background-color: rgb(var(--canvas) / 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material-bar {
+    background-color: rgb(var(--canvas));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
-.glass-panel {
-  background-color: rgba(11, 19, 43, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(37, 97, 109, 0.35);
+/* One focus style everywhere, visible for keyboard users only. */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-.glass-panel:hover {
-  border-color: rgba(27, 153, 139, 0.6);
+::selection {
+  background: rgb(var(--accent) / 0.25);
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #070D1E;
-}
-::-webkit-scrollbar-thumb {
-  background: #25616D;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #1B998B;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

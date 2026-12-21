@@ -1,8 +1,51 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Mail, Linkedin, Github, MapPin, Send, CheckCircle2, AlertCircle, Award, Loader2, ArrowRight } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { Container, GroupedList, PageHeader, buttonClass } from '@/components/ui';
+
+const FIELD =
+  'block w-full rounded-xl border border-label/15 bg-surface px-4 py-3 text-body text-label placeholder:text-label-2/70 transition-colors hover:border-label/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-60';
+
+function Field({
+  id,
+  label,
+  optional,
+  children,
+}: {
+  id: string;
+  label: string;
+  optional?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-subhead font-medium text-label">
+        {label}
+        {optional && <span className="ml-1.5 font-normal text-label-2">Optional</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+const CHANNELS = [
+  {
+    label: 'Email',
+    value: 'onyavol@lsu.edu',
+    href: 'mailto:onyavol@lsu.edu',
+    secondary: { value: 'nyavor.obed@gmail.com', href: 'mailto:nyavor.obed@gmail.com' },
+  },
+  {
+    label: 'Location',
+    value: 'Louisiana State University',
+    note: 'Mechanical & Industrial Engineering · Baton Rouge, LA',
+  },
+  { label: 'LinkedIn', value: 'obed-t-nyavor', href: 'https://www.linkedin.com/in/obed-t-nyavor/' },
+  { label: 'Google Scholar', value: 'Profile', href: 'https://scholar.google.com/citations?user=GuBTPAYAAAAJ' },
+  { label: 'GitHub', value: 'donnevaliente', href: 'https://github.com/donnevaliente' },
+];
 
 export default function ContactPage() {
   const [fullName, setFullName] = useState('');
@@ -13,30 +56,23 @@ export default function ContactPage() {
   const [honeypot, setHoneypot] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitResult, setSubmitResult] = useState<{
-    success: boolean;
-    message: string;
-    deliveredVia?: 'resend' | 'database';
-  } | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 1. Honeypot Anti-Spam Check
-    if (honeypot && honeypot.trim().length > 0) {
-      setSubmitResult({
-        success: false,
-        message: 'Spam verification triggered. Please refresh and try again.',
-      });
+    if (honeypot.trim().length > 0) {
+      setError('Your message couldn’t be sent. Refresh the page and try again.');
       return;
     }
 
     setIsSubmitting(true);
-    setSubmitResult(null);
+    setError(null);
 
     try {
-      // 2. Direct validated insert into Supabase contact_messages
-      const { error } = await (supabase.from('contact_messages') as any).insert({
+      const { error: dbError } = await (supabase.from('contact_messages') as any).insert({
         name: fullName.trim(),
         email: email.trim().toLowerCase(),
         affiliation: affiliation.trim() || null,
@@ -44,292 +80,198 @@ export default function ContactPage() {
         message: message.trim(),
       });
 
-      if (!error) {
-        setSubmitResult({
-          success: true,
-          message: 'Your inquiry has been successfully transmitted and securely archived for Dr. Nyavor and the A2MD team.',
-          deliveredVia: 'database',
-        });
-        setFullName('');
-        setEmail('');
-        setAffiliation('');
-        setSubject('');
-        setMessage('');
-        setHoneypot('');
-      } else {
-        setSubmitResult({
-          success: false,
-          message: `Transmission could not be saved: ${error.message}. Please email onyavol@lsu.edu or nyavor.obed@gmail.com directly.`,
-        });
-      }
-    } catch (err: any) {
-      setSubmitResult({
-        success: false,
-        message: err?.message || 'An unexpected error occurred. Please contact onyavol@lsu.edu directly.',
-      });
+      if (dbError) throw dbError;
+
+      setSentTo(email.trim());
+      setFullName('');
+      setEmail('');
+      setAffiliation('');
+      setSubject('');
+      setMessage('');
+      setHoneypot('');
+    } catch (err) {
+      console.error('Contact form submission failed', err);
+      setError('Your message couldn’t be sent. Try again, or email onyavol@lsu.edu directly.');
+      requestAnimationFrame(() => errorRef.current?.focus());
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      <div className="space-y-4 max-w-2xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#25616D]/30 text-[#1B998B] border border-[#1B998B]/40">
-          <Send className="w-3.5 h-3.5" />
-          Collaborate &amp; Inquire
-        </div>
-        <h1 className="text-4xl font-extrabold text-white tracking-tight">
-          Contact &amp; Academic Inquiries
-        </h1>
-        <p className="text-base text-[#94A3B8] leading-relaxed">
-          Open to research collaborations, keynote invitations, deep-tech industrial partnerships with <strong>A2MD</strong>,
-          and postdoctoral opportunities in dynamic polymer networks and additive manufacturing systems.
-        </p>
-      </div>
+    <Container className="space-y-12 pt-14 sm:pt-20">
+      <PageHeader eyebrow="Contact" title="Let’s work together.">
+        Open to research collaborations, speaking invitations, industrial partnerships with A2MD, and postdoctoral
+        opportunities in dynamic polymer networks and additive manufacturing.
+      </PageHeader>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-        <div className="md:col-span-5 space-y-6">
-          <div className="p-6 rounded-2xl bg-[#0B132B] border border-[#25616D] space-y-6">
-            <h2 className="text-base font-bold font-mono text-white">
-              Direct Contact &amp; Channels
-            </h2>
-
-            <div className="space-y-4 text-xs font-mono">
-              <div className="flex items-start gap-3 text-[#94A3B8]">
-                <Mail className="w-4 h-4 text-[#1B998B] shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-white font-semibold">Primary Emails</span>
-                  <a href="mailto:onyavol@lsu.edu" className="text-[#1B998B] hover:underline block">
-                    onyavol@lsu.edu
-                  </a>
-                  <a href="mailto:nyavor.obed@gmail.com" className="text-[#94A3B8] hover:text-white hover:underline block mt-0.5">
-                    nyavor.obed@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-[#94A3B8]">
-                <MapPin className="w-4 h-4 text-[#1B998B] shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-white font-semibold">Location &amp; Affiliation</span>
-                  <span>Louisiana State University (LSU)</span>
-                  <span className="block text-[11px] text-[#94A3B8]/70">
-                    Department of Mechanical &amp; Industrial Engineering
-                  </span>
-                  <span className="block text-[11px] text-[#94A3B8]/70">
-                    Baton Rouge, Louisiana, USA
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-[#94A3B8]">
-                <Linkedin className="w-4 h-4 text-[#1B998B] shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-white font-semibold">LinkedIn Profile</span>
-                  <a
-                    href="https://www.linkedin.com/in/obed-t-nyavor/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#1B998B] hover:underline"
-                  >
-                    linkedin.com/in/obed-t-nyavor/
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-[#94A3B8]">
-                <Award className="w-4 h-4 text-[#1B998B] shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-white font-semibold">Scholar &amp; Professional IDs</span>
-                  <a
-                    href="https://scholar.google.com/citations?user=GuBTPAYAAAAJ"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#1B998B] hover:underline block"
-                  >
-                    Google Scholar Profile
-                  </a>
-                  <span className="block text-[11px] text-[#94A3B8]/70 mt-0.5">
-                    ORCID: 0009-0009-6711-3281
-                  </span>
-                  <span className="block text-[11px] text-[#94A3B8]/70">
-                    ASME Member ID: 22099754409
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 text-[#94A3B8]">
-                <Github className="w-4 h-4 text-[#1B998B] shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-white font-semibold">Code Repositories</span>
-                  <a
-                    href="https://github.com/donnevaliente"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#1B998B] hover:underline"
-                  >
-                    github.com/donnevaliente
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="md:col-span-7">
-          <div className="p-8 rounded-2xl bg-[#0B132B] border border-[#25616D]/40 space-y-6">
-            <div>
-              <h2 className="text-lg font-bold font-mono text-white">
-                Send Direct Message
-              </h2>
-              <p className="text-xs font-mono text-[#94A3B8] mt-1">
-                Delivers directly to the researcher database with real-time sync.
-              </p>
-            </div>
-
-            {submitResult?.success ? (
-              <div className="p-6 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 space-y-3">
-                <div className="flex items-center gap-2 font-mono text-sm font-bold">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                  Transmission Confirmed
-                </div>
-                <p className="text-xs leading-relaxed text-emerald-200">
-                  {submitResult.message}
-                </p>
-                <div className="pt-2">
-                  <button
-                    onClick={() => setSubmitResult(null)}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-emerald-400 hover:text-emerald-300 hover:underline"
-                  >
-                    Send another dispatch <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Honeypot field for anti-bot spam verification */}
-                <div className="hidden" aria-hidden="true" style={{ display: 'none' }}>
-                  <label htmlFor="_company_honeypot">Leave blank</label>
-                  <input
-                    type="text"
-                    id="_company_honeypot"
-                    name="_company_honeypot"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={honeypot}
-                    onChange={(e) => setHoneypot(e.target.value)}
-                  />
-                </div>
-
-                {submitResult && !submitResult.success && (
-                  <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <span className="font-bold text-rose-200 block">Dispatch Unsuccessful</span>
-                      <p>{submitResult.message}</p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-mono text-[#94A3B8] mb-1">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      disabled={isSubmitting}
-                      className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B] disabled:opacity-50"
-                      placeholder="Dr. Jane Doe"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-[#94A3B8] mb-1">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      disabled={isSubmitting}
-                      className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B] disabled:opacity-50"
-                      placeholder="jane.doe@organization.edu"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-mono text-[#94A3B8] mb-1">
-                      Institutional Affiliation
-                    </label>
-                    <input
-                      type="text"
-                      value={affiliation}
-                      onChange={(e) => setAffiliation(e.target.value)}
-                      disabled={isSubmitting}
-                      className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B] disabled:opacity-50"
-                      placeholder="MIT / NASA JPL / Industry Partner"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-[#94A3B8] mb-1">
-                      Subject / Project Domain *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      disabled={isSubmitting}
-                      className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B] disabled:opacity-50"
-                      placeholder="Inquiry: Lunar Regolith Vitrimers / A2MD"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono text-[#94A3B8] mb-1">
-                    Message Detail *
-                  </label>
-                  <textarea
-                    rows={5}
-                    required
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    disabled={isSubmitting}
-                    className="w-full rounded-lg bg-[#070D1E] border border-[#25616D]/40 px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#1B998B] disabled:opacity-50"
-                    placeholder="Describe your technical inquiry, collaboration proposal, or institutional scope..."
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-mono text-xs font-bold uppercase text-[#0B132B] bg-[#1B998B] hover:bg-[#1B998B]/90 transition-colors shadow-md shadow-[#1B998B]/20 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#0B132B]" />
-                      Transmitting Dispatch...
-                    </>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <section aria-labelledby="channels-heading" className="lg:col-span-5">
+          <h2 id="channels-heading" className="mb-2 px-4 text-footnote font-medium text-label-2">
+            Direct
+          </h2>
+          <GroupedList>
+            {CHANNELS.map((c) => (
+              <li key={c.label} className="flex items-start justify-between gap-4 px-4 py-3.5">
+                <span className="text-subhead text-label-2">{c.label}</span>
+                <span className="min-w-0 text-right text-subhead">
+                  {c.href ? (
+                    <a
+                      href={c.href}
+                      target={c.href.startsWith('http') ? '_blank' : undefined}
+                      rel="noopener noreferrer"
+                      className="break-words text-accent hover:underline underline-offset-4"
+                    >
+                      {c.value}
+                    </a>
                   ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      Send Inquiry
-                    </>
+                    <span className="text-label">{c.value}</span>
                   )}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+                  {c.secondary && (
+                    <a
+                      href={c.secondary.href}
+                      className="block break-words text-label-2 hover:text-label hover:underline underline-offset-4"
+                    >
+                      {c.secondary.value}
+                    </a>
+                  )}
+                  {c.note && <span className="block text-footnote text-label-2">{c.note}</span>}
+                </span>
+              </li>
+            ))}
+          </GroupedList>
+          <p className="mt-2 px-4 text-footnote text-label-2">
+            ORCID <span className="font-mono">0009-0009-6711-3281</span> · ASME{' '}
+            <span className="font-mono">22099754409</span>
+          </p>
+        </section>
+
+        <section aria-labelledby="form-heading" className="rounded-card bg-surface p-6 sm:p-8 lg:col-span-7">
+          <h2 id="form-heading" className="text-title-3 text-label">
+            Send a message
+          </h2>
+
+          {sentTo ? (
+            <div role="status" className="mt-6 space-y-3">
+              <p className="flex items-center gap-2 text-callout font-semibold text-label">
+                <CheckCircle2 className="h-5 w-5 text-success" aria-hidden="true" />
+                Message sent
+              </p>
+              <p className="text-subhead text-label-2">
+                Thanks for reaching out. Obed will reply to <span className="text-label">{sentTo}</span>.
+              </p>
+              <button type="button" onClick={() => setSentTo(null)} className={buttonClass('plain', 'small') + ' -ml-3.5'}>
+                Write another message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="_company_honeypot">Leave blank</label>
+                <input
+                  type="text"
+                  id="_company_honeypot"
+                  name="_company_honeypot"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
+              {error && (
+                <div
+                  ref={errorRef}
+                  tabIndex={-1}
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl bg-danger/10 p-4 text-subhead text-danger"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <p>{error}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Field id="contact-name" label="Name">
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    disabled={isSubmitting}
+                    className={FIELD}
+                  />
+                </Field>
+                <Field id="contact-email" label="Email">
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isSubmitting}
+                    className={FIELD}
+                  />
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Field id="contact-affiliation" label="Organization" optional>
+                  <input
+                    id="contact-affiliation"
+                    type="text"
+                    autoComplete="organization"
+                    value={affiliation}
+                    onChange={(e) => setAffiliation(e.target.value)}
+                    disabled={isSubmitting}
+                    className={FIELD}
+                    placeholder="University, lab or company"
+                  />
+                </Field>
+                <Field id="contact-subject" label="Subject">
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    required
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    disabled={isSubmitting}
+                    className={FIELD}
+                    placeholder="e.g. Regolith vitrimer collaboration"
+                  />
+                </Field>
+              </div>
+
+              <Field id="contact-message" label="Message">
+                <textarea
+                  id="contact-message"
+                  rows={6}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  disabled={isSubmitting}
+                  className={FIELD}
+                />
+              </Field>
+
+              <button type="submit" disabled={isSubmitting} className={buttonClass('filled') + ' w-full sm:w-auto'}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Sending…
+                  </>
+                ) : (
+                  'Send message'
+                )}
+              </button>
+            </form>
+          )}
+        </section>
       </div>
-    </div>
+    </Container>
   );
 }

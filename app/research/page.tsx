@@ -1,87 +1,97 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { SEED_PROJECTS } from '@/lib/seedData';
-import type { Project, ProjectCategory } from '@/lib/types';
+import type { Project } from '@/lib/types';
+import { SCALES, scaleBySlug, scaleForCategory } from '@/lib/scales';
 import { ProjectCard } from '@/components/ProjectCard';
-import { Layers } from 'lucide-react';
+import { Container, PageHeader, SegmentedControl } from '@/components/ui';
 
-const CATEGORIES: ('All' | ProjectCategory)[] = [
-  'All',
-  'Additive Manufacturing & Hardware',
-  'Vitrimers & Smart Polymers',
-  'Molecular Dynamics & DFT',
-  'Biopolymers & Composites',
+type Filter = 'all' | (typeof SCALES)[number]['slug'];
+
+const OPTIONS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  ...SCALES.map((s) => ({ value: s.slug as Filter, label: s.label })),
 ];
 
 export default function ResearchPage() {
   const [projects, setProjects] = useState<Project[]>(SEED_PROJECTS);
-  const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
+  const [filter, setFilter] = useState<Filter>('all');
 
+  // Read ?scale= on load (links from the home-page ruler).
   useEffect(() => {
-    async function loadProjects() {
-      try {
-        const { data, error } = await supabase.from('projects').select('*');
-        if (!error && data && data.length > 0) {
-          setProjects(data as Project[]);
-        }
-      } catch (err) {
-        console.warn('Falling back to seed project data');
-      }
-    }
-    loadProjects();
+    const slug = new URLSearchParams(window.location.search).get('scale');
+    if (scaleBySlug(slug)) setFilter(slug as Filter);
   }, []);
 
-  const filteredProjects =
-    selectedCategory === 'All'
-      ? projects
-      : projects.filter((p) => p.category === selectedCategory);
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await supabase.from('projects').select('*');
+        if (!error && data && data.length > 0) setProjects(data as Project[]);
+      } catch {
+        // keep seed data
+      }
+    })();
+  }, []);
+
+  const changeFilter = (next: Filter) => {
+    setFilter(next);
+    const url = next === 'all' ? '/research' : `/research?scale=${next}`;
+    window.history.replaceState(null, '', url);
+  };
+
+  // Order projects from smallest scale to largest so the list reads like the ruler.
+  const order = (p: Project) => SCALES.findIndex((s) => s.category === p.category);
+  const visible = projects
+    .filter((p) => filter === 'all' || scaleForCategory(p.category)?.slug === filter)
+    .sort((a, b) => order(a) - order(b));
+
+  const active = scaleBySlug(filter);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-      <div className="space-y-4 max-w-3xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#25616D]/30 text-[#1B998B] border border-[#1B998B]/40">
-          <Layers className="w-3.5 h-3.5" />
-          Research Initiatives & Experimental Campaigns
-        </div>
-        <h1 className="text-4xl font-extrabold text-white tracking-tight">
-          Dynamic Polymers, Quantum Mechanics & Additive Manufacturing
-        </h1>
-        <p className="text-base text-[#94A3B8] leading-relaxed">
-          Bridging associative network dynamics with high-solid loading extrusion systems,
-          supported by NASA, NSF, and the Louisiana Alliance for Simulation-Guided
-          Materials Applications (LAMDA).
+    <Container className="space-y-10 pt-14 sm:pt-20">
+      <PageHeader eyebrow="Research" title="From the bond to the build plate.">
+        Dynamic polymers, quantum mechanics and additive manufacturing, supported by NASA, NSF and the Louisiana
+        Alliance for Simulation-Guided Materials Applications (LAMDA).
+      </PageHeader>
+
+      <div className="space-y-3">
+        <SegmentedControl label="Filter by length scale" options={OPTIONS} value={filter} onChange={changeFilter} />
+        <p className="text-footnote text-label-2" aria-live="polite">
+          {active ? (
+            <>
+              <span className="font-mono">{active.range}</span> · {visible.length}{' '}
+              {visible.length === 1 ? 'project' : 'projects'}
+            </>
+          ) : (
+            <>
+              {visible.length} projects, smallest scale first
+            </>
+          )}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#25616D]/30 pb-4">
-        {CATEGORIES.map((cat) => (
+      {visible.length > 0 ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-card bg-surface px-6 py-16 text-center">
+          <p className="text-callout font-semibold text-label">Nothing at this scale yet</p>
+          <p className="mt-1 text-subhead text-label-2">New work is added as it is published.</p>
           <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-2 rounded-lg font-mono text-xs transition-all duration-200 ${
-              selectedCategory === cat
-                ? 'bg-[#1B998B] text-[#0B132B] font-bold shadow-md shadow-[#1B998B]/20'
-                : 'bg-[#0B132B] text-[#94A3B8] hover:text-white border border-[#25616D]/30 hover:border-[#1B998B]/40'
-            }`}
+            type="button"
+            onClick={() => changeFilter('all')}
+            className="mt-4 text-subhead text-accent hover:underline underline-offset-4"
           >
-            {cat}
+            Show all research
           </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredProjects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
-      </div>
-
-      {filteredProjects.length === 0 && (
-        <div className="text-center py-16 text-sm font-mono text-[#94A3B8]">
-          No research projects matched the selected category.
         </div>
       )}
-    </div>
+    </Container>
   );
 }
