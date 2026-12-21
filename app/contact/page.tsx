@@ -5,6 +5,8 @@ import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Container, GroupedList, PageHeader, buttonClass } from '@/components/ui';
 
+const MIN_MESSAGE = 10;
+
 const FIELD =
   'block w-full rounded-xl border border-label/15 bg-surface px-4 py-3 text-body text-label placeholder:text-label-2/70 transition-colors hover:border-label/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-60';
 
@@ -64,6 +66,12 @@ export default function ContactPage() {
 
     if (honeypot.trim().length > 0) {
       setError('Your message couldn’t be sent. Refresh the page and try again.');
+      return;
+    }
+
+    if (message.trim().length < MIN_MESSAGE) {
+      setError(`Your message needs at least ${MIN_MESSAGE} characters.`);
+      requestAnimationFrame(() => document.getElementById('contact-message')?.focus());
       return;
     }
 
@@ -188,6 +196,7 @@ export default function ContactPage() {
                     id="contact-name"
                     type="text"
                     required
+                    minLength={2}
                     autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
@@ -242,11 +251,16 @@ export default function ContactPage() {
                   id="contact-message"
                   rows={6}
                   required
+                  minLength={MIN_MESSAGE}
+                  aria-describedby="contact-message-hint"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   disabled={isSubmitting}
                   className={FIELD}
                 />
+                <p id="contact-message-hint" className="mt-1.5 text-footnote text-label-2">
+                  At least {MIN_MESSAGE} characters.
+                </p>
               </Field>
 
               <button type="submit" disabled={isSubmitting} className={buttonClass('filled') + ' w-full sm:w-auto'}>

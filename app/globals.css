@@ -88,6 +88,17 @@ body {
   border-radius: 6px;
 }
 
+/* Keep browser autofill on the field surface instead of a pale blue/yellow box. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: rgb(var(--label));
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--surface)) inset;
+  caret-color: rgb(var(--label));
+  transition: background-color 9999s ease-out 0s;
+}
+
 ::selection {
   background: rgb(var(--accent) / 0.25);
 }
