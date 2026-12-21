@@ -50,6 +50,8 @@ export interface Publication {
   abstract?: string;
   bibtex?: string;
   pdf_url?: string;
+  /** e.g. 'Submitted', 'Under review', 'Disclosure filed', 'Presenter' */
+  status?: string;
   is_highlighted: boolean;
   created_at?: string;
 }

@@ -8,27 +8,27 @@ import type { Publication } from '@/lib/types';
 import { BibtexModal } from '@/components/BibtexModal';
 import { Container, PageHeader, SegmentedControl, buttonClass } from '@/components/ui';
 
-type Filter = 'all' | 'articles' | 'patents' | 'proceedings';
+type Filter = 'all' | 'articles' | 'patents' | 'presentations';
 
 const OPTIONS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'articles', label: 'Articles' },
   { value: 'patents', label: 'Patents' },
-  { value: 'proceedings', label: 'Proceedings' },
+  { value: 'presentations', label: 'Presentations' },
 ];
 
 function kindOf(pub: Publication): Exclude<Filter, 'all'> | 'other' {
   const t = String(pub.pub_type).toLowerCase();
-  if (t === 'journal' || t.includes('article') || t.includes('peer')) return 'articles';
+  if (t === 'journal' || t === 'preprint' || t.includes('article') || t.includes('peer')) return 'articles';
   if (t.includes('patent') || t.includes('invention')) return 'patents';
-  if (t.includes('conference') || t.includes('proceeding')) return 'proceedings';
+  if (t.includes('conference') || t.includes('proceeding')) return 'presentations';
   return 'other';
 }
 
 const KIND_LABEL: Record<string, string> = {
   articles: 'Journal article',
   patents: 'Patent disclosure',
-  proceedings: 'Conference proceeding',
+  presentations: 'Conference presentation',
   other: 'Preprint',
 };
 
@@ -63,13 +63,15 @@ export default function PublicationsPage() {
     })();
   }, []);
 
-  const visible = publications.filter((p) => filter === 'all' || kindOf(p) === filter);
+  const visible = publications
+    .filter((p) => filter === 'all' || kindOf(p) === filter)
+    .sort((a, b) => b.year - a.year);
 
   return (
     <Container className="space-y-10 pt-14 sm:pt-20">
-      <PageHeader eyebrow="Publications" title="Papers, patents and proceedings.">
-        High-solids regolith vitrimers, biodegradable starch composites and artificial muscle actuators, with
-        collaborators.
+      <PageHeader eyebrow="Publications" title="Papers, patents and talks.">
+        Machine-learning force fields for reactive polymer networks, regolith vitrimer composites for lunar
+        construction, and biodegradable starch composites, with collaborators at LSU, Southern University and KNUST.
         <span className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-subhead">
           <a
             href="https://scholar.google.com/citations?user=GuBTPAYAAAAJ"
@@ -105,6 +107,11 @@ export default function PublicationsPage() {
                 <article className="min-w-0 space-y-2">
                   <p className="flex flex-wrap items-center gap-x-3 text-footnote text-label-2">
                     <span>{KIND_LABEL[kindOf(pub)]}</span>
+                    {pub.status && (
+                      <span className="rounded-full bg-label/[0.06] px-2 py-0.5 font-medium text-label">
+                        {pub.status}
+                      </span>
+                    )}
                     {pub.is_highlighted && (
                       <span className="inline-flex items-center gap-1 text-accent">
                         <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
@@ -134,6 +141,7 @@ export default function PublicationsPage() {
                         />
                       </button>
                     )}
+                    {kindOf(pub) !== 'presentations' && (
                     <button
                       type="button"
                       onClick={(e) => {
@@ -144,6 +152,7 @@ export default function PublicationsPage() {
                     >
                       Cite
                     </button>
+                    )}
                     {pub.doi &&
                       (doiHref ? (
                         <a
